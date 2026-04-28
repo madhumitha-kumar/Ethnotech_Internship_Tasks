@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Split Gallery Advanced Popup</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+  background: #000;
+}
+
+/* Panels */
+.panel {
+  flex: 1;
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  transition: 0.6s;
+  filter: brightness(0.5);
+  position: relative;
+}
+
+.panel.active {
+  flex: 5;
+  filter: brightness(1);
+}
+
+.panel h2 {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  color: white;
+}
+
+/* ===== ADVANCED POPUP ===== */
+.popup {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(15px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.4s;
+  z-index: 100;
+}
+
+.popup.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* Image animation */
+.popup img {
+  width: 60%;
+  border-radius: 15px;
+  transform: scale(0.5);
+  transition: 0.4s ease;
+}
+
+.popup.active img {
+  transform: scale(1);
+}
+
+/* Controls */
+.close, .nav {
+  position: absolute;
+  color: white;
+  font-size: 40px;
+  cursor: pointer;
+}
+
+.close {
+  top: 20px;
+  right: 40px;
+}
+
+.prev { left: 30px; }
+.next { right: 30px; }
+
+</style>
+</head>
+
+<body>
+
+<div class="panel active" style="background-image:url('https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4')"></div>
+<div class="panel" style="background-image:url('https://images.unsplash.com/photo-1507874457470-272b3c8d8ee2')"></div>
+<div class="panel" style="background-image:url('https://images.unsplash.com/photo-1497032205916-ac775f0649ae')"></div>
+<div class="panel" style="background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee')"></div>
+<div class="panel" style="background-image:url('https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f')"></div>
+
+<!-- Popup -->
+<div class="popup" id="popup">
+  <span class="close" id="close">&times;</span>
+  <span class="nav prev" id="prev">&#10094;</span>
+  <img id="popup-img">
+  <span class="nav next" id="next">&#10095;</span>
+</div>
+
+<script>
+const panels = document.querySelectorAll(".panel");
+const popup = document.getElementById("popup");
+const popupImg = document.getElementById("popup-img");
+const closeBtn = document.getElementById("close");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+
+let current = 0;
+
+/* Activate panel */
+function setActive(index) {
+  panels.forEach(p => p.classList.remove("active"));
+  panels[index].classList.add("active");
+  current = index;
+}
+
+/* Click panel */
+panels.forEach((panel, index) => {
+  panel.addEventListener("click", () => {
+    setActive(index);
+
+    let bg = panel.style.backgroundImage;
+    bg = bg.slice(5, -2);
+    popupImg.src = bg;
+
+    popup.classList.add("active");
+  });
+});
+
+/* Navigation */
+nextBtn.onclick = () => {
+  current = (current + 1) % panels.length;
+  updateImage();
+};
+
+prevBtn.onclick = () => {
+  current = (current - 1 + panels.length) % panels.length;
+  updateImage();
+};
+
+function updateImage() {
+  let bg = panels[current].style.backgroundImage;
+  popupImg.src = bg.slice(5, -2);
+  setActive(current);
+}
+
+/* Close */
+closeBtn.onclick = () => popup.classList.remove("active");
+
+popup.addEventListener("click", (e) => {
+  if (e.target === popup) popup.classList.remove("active");
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") popup.classList.remove("active");
+});
+</script>
+
+</body>
+</html>
